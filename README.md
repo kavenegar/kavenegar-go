@@ -20,22 +20,25 @@ func main() {
 	sender := ""                 
 	receptor := []string{"", ""}
 	message := "Hello Go!" 
-	if res, err := api.Message.Send(sender, receptor, message, nil); err != nil {
-		switch err := err.(type) {
-		case *kavenegar.APIError:
-			fmt.Println(err.Error())
-		case *kavenegar.HTTPError:
-			fmt.Println(err.Error())
-		default:
-			fmt.Println(err.Error())
-		}
-	} else {
-		for _, r := range res {
-			fmt.Println("MessageID 	= ", r.MessageID)
-			fmt.Println("Status    	= ", r.Status)
-			//...
-		}
+	if res, err := api.Message.Send("", receptor, smsMessage.content, nil); err != nil {
+	var apiErr *kavenegar.APIError
+	var httpErr *kavenegar.HTTPError
+
+	switch {
+	case errors.As(err, &apiErr):
+		fmt.Println(apiErr.Error())
+	case errors.As(err, &httpErr):
+		fmt.Println(httpErr.Error())
+	default:
+		fmt.Println(err.Error())
 	}
+} else {
+	for _, r := range res {
+		fmt.Println("MessageID = ", r.MessageID)
+		fmt.Println("Status    = ", r.Status)
+		// ...
+	}
+}
 }
 ```
 ### OTP
